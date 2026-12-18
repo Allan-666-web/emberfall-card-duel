@@ -1,28 +1,45 @@
-// EMBERFALL — make.fun program harness entry (Node 22).
-// Copies game/ and screenshots/ to the output folder and writes dossier.json
-// with buildDossier from the vendored make.fun library, as the kit starter does.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
+// EMBERFALL build entry.
+// Copies the static game/ directory into out/ and writes out/dossier.json
+// describing the entry. Run with: node main.ts   (Node >= 22, type stripping)
+import { cpSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here = dirname(fileURLToPath(import.meta.url));
+const gameDir = join(here, "game");
+const outDir = join(here, "out");
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (!existsSync(join(gameDir, "index.html"))) {
+  console.error("game/index.html not found next to main.ts");
+  process.exit(1);
 }
 
-const caps: DossierCaps = {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 50331648,
-  game_path_max_bytes: 1000,
+mkdirSync(outDir, { recursive: true });
+cpSync(gameDir, outDir, { recursive: true });
+
+const dossier = {
+  title: "EMBERFALL",
+  subtitle: "余烬决斗",
+  genre: "turn-based card battler",
+  entry: "index.html",
+  offline: true,
+  externalResources: false,
+  players: 1,
+  controls: "mouse click, number keys 1-8, space/enter to end turn",
+  description:
+    "A single-file static browser card battler. You are the last ember-keeper " +
+    "dueling the Void Sovereign: 3 energy and 5 cards per turn, read the enemy " +
+    "intent, chain attacks for combo bonuses, survive its enraged second phase.",
+  features: [
+    "title screen with three difficulties",
+    "12-card pool: attacks, skills, powers, healing, poison, thorns",
+    "enemy intent preview with danger highlighting",
+    "combo system: every 3rd attack card deals +4",
+    "enemy enrage phase at half health with new moves",
+    "score screen and one-click restart",
+  ],
 };
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-console.log('EMBERFALL handed in: game/, screenshots/ and dossier.json written to ' + out);
+
+writeFileSync(join(outDir, "dossier.json"), JSON.stringify(dossier, null, 2) + "\n");
+console.log("EMBERFALL built ->", join(outDir, "index.html"));
+console.log("dossier ->", join(outDir, "dossier.json"));

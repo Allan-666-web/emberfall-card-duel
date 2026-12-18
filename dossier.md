@@ -1,52 +1,32 @@
-# EMBERFALL — A Card Duel
+# EMBERFALL — 余烬决斗
 
-An original, fully offline card battler in a single static HTML file. No network
-requests, no external assets, no build step: open `index.html` in a desktop
-browser and play.
+一款单文件静态离线浏览器卡牌对战游戏。世界燃尽之后，你是最后的守烬人，
+对面是吞噬光明的虚空君主。在余烬熄灭之前，把它烧回去。
 
-## The game
+## 怎么玩
 
-You are the Ember Knight. Across the arena stands the Ashen Warden, keeper of
-the last ember. Reduce the Warden to 0 HP before it reduces you.
+- 打开 `game/index.html`（或构建产物 `out/index.html`），无需联网、无外部资源。
+- 标题屏选择难度：🕯️ 残烛（君主 55 血）/ 🔥 烈焰（75 血）/ 🌋 熔核（95 血，伤害更高）。
+- 每回合 3 点能量、抽 5 张牌（手牌上限 8），点击手牌出牌，
+  或用数字键 1–8 快捷出牌，空格 / 回车结束回合。
+- 君主头顶显示**下回合意图**（攻击、连斩、护甲、蓄力、汲取等），
+  危险意图会红色高亮——该叠格挡时别贪刀。
+- 君主半血进入**狂怒阶段**，解锁湮灭与汲取，伤害也更高；
+  它蓄力后的下一击必是湮灭，务必提前防备。
 
-- **Turn structure** — Each turn you gain 3 Energy and draw 5 cards from a
-  20-card deck. Unplayed cards are discarded; the discard pile reshuffles when
-  the draw pile runs out.
-- **Telegraphed intent** — The Warden always shows its next move (attack,
-  multi-strike, block, strength buff, or enrage), so every turn is a decision:
-  race it, block the big hit, or set up.
-- **12 distinct cards** — direct attacks (Ember Strike, Falling Star), a
-  two-hit Twin Fangs, Block cards (Stone Guard, Bulwark), Strength scaling
-  (Rally, Aegis Oath), card draw and energy (Insight, Surge), healing (Mend),
-  poison-over-time (Venom Dart), and Shatter, which strips all enemy Block.
-- **Two phases** — Below half health the Warden enrages (+3 Strength) and the
-  fight turns into a damage race.
-- **Score** — Damage dealt, remaining HP, and speed all feed a final score,
-  shown live and on the victory/defeat screen.
-- **Three difficulties** — Ember / Flame / Inferno change enemy HP, enemy
-  damage, and your starting HP.
-- **Controls** — Mouse, or keys 1–7 to play cards and Space to end the turn.
+## 卡牌与机制
 
-## Presentation
+- 12 种卡：攻击（余烬斩、崩山击、双生火舌、破甲锥）、
+  技能（灰烬壁垒、熔岩护盾、凝神抽牌、火种迸发回能、蚀骨毒雾）、
+  治疗（回春烬）、能力（不灭怒火加攻、荆棘甲反伤）。起始牌组 20 张。
+- **三连击**：连续打出攻击牌，每第 3 张额外 +4 伤害；
+  打出非攻击牌会断连（能力牌不断连）。
+- 中毒在君主回合开始结算并逐层递减；格挡只持续到自己下回合开始；
+  牌库抽空时弃牌堆洗回。
+- 胜负结算屏显示回合数、出牌数、总伤害与得分，可一键再来一局。
 
-Dark ember-lit arena with rising ember particles, gradient card frames with
-cost orbs and type-tinted art panels, animated HP bars, floating damage /
-heal / block numbers, hit-shake portraits, a scrolling combat log, and
-full-screen victory/defeat panels. Everything is CSS and Unicode glyphs —
-zero image files.
+## 技术
 
-## Files
-
-- `game/index.html` — the whole game (markup, styles, logic), with a title screen and the Warden's hand shown (its intent card face-up, the rest face-down).
-- `main.ts` — Node 22 entry that copies the game into the output folder
-  (`$MAKEFUN_OUTPUT_DIR` or `./out`) for the make.fun program harness.
-- `screenshots/` — captures of the title screen, a hand mid-duel with both
-  hands visible, the victory screen, and the defeat screen.
-- `dossier.md` — this file.
-
-## Run it
-
-```sh
-# play: open game/index.html in any desktop browser
-# harness: node main.ts   (writes out/index.html)
-```
+- 纯 HTML/CSS/JS 单文件，内联样式与脚本，零外部请求，桌面浏览器直接可玩。
+- `main.ts` 为 Node 入口：把 `game/` 复制到 `out/` 并生成 `out/dossier.json`。
+  运行：`node main.ts`（Node ≥ 22）。
